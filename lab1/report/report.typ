@@ -1,6 +1,7 @@
 #import "@local/poly-report:0.1.0": report, report-outline
 
 #show: report
+#show figure.where(kind: "listing"): set block(breakable: false)
 #set document(title: "Лабораторная работа № 1. Представление дробных чисел в формате bfloat16")
 
 #set page(numbering: none)
