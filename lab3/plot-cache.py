@@ -117,7 +117,10 @@ def figures(data):
         "Задержка и размер рабочего набора", "Размер рабочего набора, КиБ",
         [(None, sizes_kib)], log_scale=True,
     )
-    working_set.axes[0].xaxis.set_major_formatter(StrMethodFormatter("{x:g}"))
+    ax = working_set.axes[0]
+    ax.xaxis.set_major_formatter(StrMethodFormatter("{x:g}"))
+    ax.set_yscale("log", base=2)
+    ax.yaxis.set_major_formatter(StrMethodFormatter("{x:g}"))
     yield "working_set.png", working_set
 
     yield "l1_associativity.png", plot(

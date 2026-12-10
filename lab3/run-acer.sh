@@ -19,7 +19,7 @@ fi
 started_at=$(date +%s)
 COPYFILE_DISABLE=1 tar -cf - -C "$script_dir" cache.c measurements/benchmark.h \
     measurements/{benchmark,page_size,line_stride,working_set,l1_associativity}.c |
-    ssh -T -o ConnectTimeout=120 acer '
+    ssh -T -o ConnectTimeout=120 acer-mobile '
     set -eu
     work_dir=$(mktemp -d)
     trap '\''rm -rf -- "$work_dir"'\'' EXIT
