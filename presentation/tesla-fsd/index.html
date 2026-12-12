@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Как Tesla готовит видео для обучения FSD</title>
+  <link rel="stylesheet" href="slides.css">
+  <script src="vendor/shower.js" defer></script>
+  <script src="view.js" defer></script>
+</head>
+<body class="shower list">
+  <header class="caption">
+    <h1>Как Tesla готовит видео для обучения FSD</h1>
+    <p>Клик по слайду начинает показ. Стрелки листают, Esc возвращает к обзору.</p>
+  </header>
+
+  <section class="slide cover" id="cover">
+    <div class="split cover-layout">
+      <div>
+        <p class="course">Архитектура суперкомпьютеров</p>
+        <h2>Как Tesla готовит видео для обучения FSD<sup>*</sup></h2>
+        <p class="author">Илья Семенов</p>
+      </div>
+      <figure>
+        <div class="cover-crop">
+          <img src="images/dojo-hall.jpg" alt="Серверные стойки в зале Mojo Dojo Compute Hall">
+        </div>
+        <figcaption>Вычислительный зал Dojo. <a href="https://hc2024.hotchips.org/assets/program/conference/day2/17_HC2024_Tesla_TTPoE_v5.pdf#page=17">Фото Tesla, Hot Chips 2024</a>.</figcaption>
+      </figure>
+    </div>
+    <p class="cover-note">* Full Self-Driving — система помощи водителю Tesla.</p>
+  </section>
+
+  <section class="slide" id="sensors">
+    <h2>Датчики Tesla Model 3</h2>
+    <div class="split media-left">
+      <figure>
+        <img src="images/model3-cameras.png" alt="Вид Model 3 сверху, на котором отмечены камеры, ультразвуковые датчики и радар">
+        <figcaption>1 и 3–5 — камеры, 2 — ультразвуковые датчики, 6 — радар.</figcaption>
+      </figure>
+      <ul class="sensor-list">
+        <li>Внешние камеры снимают дорогу спереди, сбоку и сзади.</li>
+        <li>GPS и инерциальные датчики помогают определить положение и движение машины.</li>
+        <li>Камера в салоне следит за вниманием водителя.</li>
+        <li>На некоторых версиях также ставили радар и ультразвуковые датчики.</li>
+      </ul>
+    </div>
+    <footer class="source"><a href="https://service.tesla.com/docs/Public/diy/model3/en_us/GUID-682FF4A7-D083-4C95-925A-5EE3752F4865.html">Схема и оснащение Model 3</a> · <a href="https://www.tesla.com/fsd-evidence-dashboard">Датчики FSD</a></footer>
+  </section>
+
+  <section class="slide" id="storage">
+    <h2>Распределённое хранилище видео</h2>
+    <figure class="storage-figure">
+      <div class="storage-diagram">
+        <div class="diagram-node"><h3>На машине</h3><p>Бортовой компьютер отбирает клип по заданному событию.</p></div>
+        <span class="diagram-arrow" aria-hidden="true">→</span>
+        <div class="diagram-node"><h3>Видеокэш</h3><p>Клип поступает в распределённый кэш на NVMe SSD.</p></div>
+        <span class="diagram-arrow" aria-hidden="true">→</span>
+        <div class="diagram-node"><h3>Разметка</h3><p>Серверы размечают клип и сохраняют метки в Smol.</p></div>
+      </div>
+    </figure>
+    <p class="takeaway">В 2022 году объём видеокэша Tesla составлял 30&nbsp;ПБ.</p>
+    <footer class="source"><a href="https://www.markey.senate.gov/imo/media/doc/automaker_responses_to_sen_markey_letter_on_privacy_-_022824pdf.pdf#page=60">Tesla об отборе на машине</a> · <a href="https://elonmuskarchive.org/video/tesla-ai-day-2021-08-19">Tesla AI Day 2021, авторазметка</a> · <a href="https://www.youtube.com/watch?v=ODSJsviD_SU&amp;t=4818s">Tesla AI Day 2022, видеокэш</a></footer>
+  </section>
+
+  <section class="slide" id="fleet">
+    <h2>Как Tesla отбирает клипы</h2>
+    <div class="split media-left">
+      <figure>
+        <img src="images/road-view.webp" alt="Виды с автомобильных камер и реконструкция перекрёстка">
+        <figcaption>Виды с нескольких камер. <a href="https://www.youtube.com/watch?v=ODSJsviD_SU&amp;t=6834s">Клип с поворотом на Tesla AI Day (1:53:54)</a>.</figcaption>
+      </figure>
+      <div class="prose">
+        <div>
+          <h3>Триггер на машине</h3>
+          <p>Условие задаёт Tesla. Например, машина сохраняет клип, когда обнаруживает дорожный конус.</p>
+        </div>
+        <div>
+          <h3>Отбор для обучения</h3>
+          <p>На повороте модель приняла припаркованный автомобиль за остановившийся в потоке. Tesla исправила разметку 13&#8239;900 похожих клипов.</p>
+        </div>
+      </div>
+    </div>
+    <p class="takeaway">Около 500&#8239;000 клипов в сутки проходили через кластеры Tesla в 2022 году.</p>
+    <footer class="source"><a href="https://www.markey.senate.gov/imo/media/doc/automaker_responses_to_sen_markey_letter_on_privacy_-_022824pdf.pdf#page=60">Tesla о триггерах</a> · <a href="https://www.youtube.com/watch?v=ODSJsviD_SU&amp;t=6834s">Tesla AI Day 2022, Data Engine</a> · <a href="https://www.youtube.com/watch?v=ODSJsviD_SU&amp;t=4818s">Training Infrastructure</a></footer>
+  </section>
+
+  <section class="slide" id="preprocessing">
+    <h2>Как клип превращается в батч</h2>
+    <div class="split media-right">
+      <ol class="sequence">
+        <li>Сервер читает выбранные кадры и опорные кадры для декодирования.</li>
+        <li>Декодер GPU обрабатывает один буфер, пока заполняется второй.</li>
+        <li>Загрузчик PyTorch подаёт кадры и разметку в модель.</li>
+      </ol>
+      <figure>
+        <img src="images/video-training.png" alt="Слайд Tesla с замерами оптимизаций видеоконвейера, включая ускорение декодирования на GPU">
+        <figcaption>Слайд Tesla об оптимизации обучения на видео.</figcaption>
+      </figure>
+    </div>
+    <p class="takeaway">Декодирование на GPU ускорило обучение Occupancy Network более чем на 30%.</p>
+    <footer class="source"><a href="https://www.youtube.com/watch?v=ODSJsviD_SU&amp;t=4757s">Tesla AI Day 2022, Training Infrastructure</a></footer>
+  </section>
+
+  <section class="slide" id="dojo">
+    <h2>Вычислительный модуль Dojo</h2>
+    <div class="split">
+      <dl class="roles">
+        <div><dt>Чип D1</dt><dd>354 вычислительных узла и 440 МБ встроенной памяти SRAM.</dd></div>
+        <div><dt>Сетка чипов</dt><dd>25 чипов D1 образуют сетку 5 × 5. Соседние модули соединяются в общую сеть.</dd></div>
+        <div><dt>Интерфейсный процессор DIP</dt><dd>Даёт модулю доступ к 32 ГБ памяти HBM и связывает его с сервером по PCIe.</dd></div>
+      </dl>
+      <figure class="tile">
+        <img src="images/dojo-tile.jpg" alt="Вычислительный модуль Dojo с квадратным массивом чипов в центре">
+        <figcaption>Training Tile. Фото <a href="https://www.flickr.com/photos/jurvetson/53391348103/">Steve Jurvetson</a>, <a href="https://creativecommons.org/licenses/by/2.0/">CC BY 2.0</a>.</figcaption>
+      </figure>
+    </div>
+    <footer class="source"><a href="https://hc2024.hotchips.org/assets/program/conference/day2/17_HC2024_Tesla_TTPoE_v5.pdf#page=13">Tesla на Hot Chips 2024, слайды 13–16</a></footer>
+  </section>
+
+  <section class="slide" id="feeding-dojo">
+    <h2>Как Tesla сократила простой Dojo</h2>
+    <div class="split media-left">
+      <figure>
+        <img src="images/mojo-ingest.png" alt="Серверы загрузки подключены по Ethernet с TTPoE к вычислительной сети Dojo">
+        <figcaption>Батчи идут снизу вверх, от серверов Mojo через коммутатор к модулям Dojo.</figcaption>
+      </figure>
+      <div class="prose">
+        <div>
+          <h3>Подача с одного сервера</h3>
+          <p>Чипы D1 заканчивали вычисления и ждали, пока сервер подготовит следующий батч.</p>
+        </div>
+        <div>
+          <h3>Пул серверов Mojo</h3>
+          <p>Серверы готовят батчи параллельно. Карты DNIC передают их к модулям Dojo по TTPoE поверх Ethernet.</p>
+        </div>
+      </div>
+    </div>
+    <p class="takeaway">Доля времени, когда ускорители выполняли вычисления, выросла с 4% до 97% в замере Tesla.</p>
+    <footer class="source"><a href="https://www.youtube.com/watch?v=ODSJsviD_SU&amp;t=8540s">Tesla AI Day 2022, профиль загрузки Dojo</a> · <a href="https://hc2024.hotchips.org/assets/program/conference/day2/17_HC2024_Tesla_TTPoE_v5.pdf#page=16">Hot Chips 2024, Mojo Hosts</a></footer>
+  </section>
+
+  <section class="slide" id="roadmap">
+    <h2>Cortex и Dojo 3</h2>
+    <div class="split media-left">
+      <figure>
+        <img src="images/cortex.jpg" alt="Проход между рядами серверных стоек в дата-центре Cortex">
+        <figcaption>Кластер Cortex в Техасе. Фото из отчёта Tesla за IV квартал 2024 года.</figcaption>
+      </figure>
+      <div class="prose">
+        <div><h3>Cortex 1 и Cortex 2</h3><p>Оба в эксплуатации по отчёту за III квартал 2026 года. Первый Cortex помог масштабировать обучение FSD v13.</p></div>
+        <div><h3>Dojo 3</h3><p>Разработка собственного чипа и ПО для снижения стоимости обучения.</p></div>
+      </div>
+    </div>
+    <p class="takeaway">Производительность обучения зависит от всей цепочки подачи данных.</p>
+    <footer class="source"><a href="https://www.sec.gov/Archives/edgar/data/1318605/000162828025002993/exhibit991.htm">Tesla Q4 2024</a> · <a href="https://ir.tesla.com/_flysystem/s3/sec/000162828026026551/tsla-20260422-gen.pdf#page=10">Q1 2026</a> · <a href="https://assets-ir.tesla.com/tesla-contents/IR/TSLA-Q3-2026-Update.pdf#page=7">Q3 2026</a> · <a href="https://www.tesla.com/careers/search/job/kernel-optimization-software-engineer-ai-hardware-270313">Работа над Dojo 3</a></footer>
+  </section>
+
+  <section class="slide sources" id="sources">
+    <h2>Источники</h2>
+    <ol>
+      <li><a href="https://service.tesla.com/docs/Public/diy/model3/en_us/GUID-682FF4A7-D083-4C95-925A-5EE3752F4865.html">Руководство Tesla Model 3</a> · <a href="https://www.tesla.com/fsd-evidence-dashboard">FSD Evidence Dashboard</a><span>Расположение камер и назначение датчиков.</span></li>
+      <li><a href="https://www.youtube.com/watch?v=ODSJsviD_SU&amp;t=4757s">Tesla AI Day 2022</a><span>Видеокэш, загрузчик PyTorch и аппаратное декодирование.</span></li>
+      <li><a href="https://www.youtube.com/watch?v=ODSJsviD_SU&amp;t=6813s">Tesla AI Day 2022, Data Engine и Dojo</a><span>Отбор клипов, архитектура Dojo и замеры занятости ускорителей.</span></li>
+      <li><a href="https://hc2024.hotchips.org/assets/program/conference/day2/17_HC2024_Tesla_TTPoE_v5.pdf#page=13">Eric Quinnell, Hot Chips 2024</a><span>Чип D1, Training Tile, TTPoE и пул серверов Mojo.</span></li>
+      <li><a href="https://www.sec.gov/Archives/edgar/data/1318605/000162828025002993/exhibit991.htm">Tesla Q4 2024</a> · <a href="https://ir.tesla.com/_flysystem/s3/sec/000162828026026551/tsla-20260422-gen.pdf#page=10">Q1 2026</a> · <a href="https://assets-ir.tesla.com/tesla-contents/IR/TSLA-Q3-2026-Update.pdf#page=7">Q3 2026</a><span>Связь Cortex с FSD v13, статус Cortex 2 и разработка Dojo 3.</span></li>
+    </ol>
+  </section>
+
+  <div class="progress"></div>
+</body>
+</html>

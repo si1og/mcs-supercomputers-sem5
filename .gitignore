@@ -2,6 +2,7 @@ other-works/
 vms/
 materials/
 .DS_Store
+*.zip
 lab1/build/
 lab1/report/*.aux
 lab1/report/*.fdb_latexmk
