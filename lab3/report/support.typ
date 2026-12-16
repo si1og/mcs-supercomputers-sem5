@@ -1,12 +1,18 @@
-#let c-listing(file, first, last, caption) = figure(
-  {
-    set text(size: 11.5pt)
-    let lines = read("../measurements/" + file).split("\n").slice(first - 1, last)
-    raw(lines.join("\n"), lang: "c", block: true)
-  },
-  caption: caption,
-  kind: "listing",
-)
+#let c-listing(file, name, caption) = {
+  let source = read("../measurements/" + file)
+  // В модулях измерений закрывающая скобка функции стоит в начале строки.
+  let function = source.match(regex("(?ms)^[a-z_ ]+ " + name + "\\(.*?^\\}"))
+  assert(function != none, message: "Не найдена функция " + name + " в " + file)
+  let code = function.text.replace(regex("(?m)^[ \t]*//.*\n|[ \t]+//.*$"), "")
+  figure(
+    {
+      set text(size: 11.5pt)
+      raw(code, lang: "c", block: true)
+    },
+    caption: caption,
+    kind: "listing",
+  )
+}
 
 #let terminal(body, caption) = figure(
   block(

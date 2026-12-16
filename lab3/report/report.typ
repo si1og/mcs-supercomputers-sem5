@@ -26,3 +26,5 @@
 #include "sections/conclusion.typ"
 #pagebreak()
 #include "sections/references.typ"
+#pagebreak(weak: true)
+#include "sections/appendix.typ"
