@@ -1,0 +1,53 @@
+[
+  {
+    "file": "src/main.cpp",
+    "arguments": [
+      "/opt/homebrew/bin/mpicxx",
+      "-O3",
+      "-std=c++17",
+      "-Wall",
+      "-Wextra",
+      "-Wpedantic",
+      "-fopenmp",
+      "src/main.cpp",
+      "-o",
+      "build/similarity"
+    ],
+    "directory": "/Users/ilyasemenov/poly/5sem/supercomp/coursework",
+    "output": "build/similarity"
+  },
+  {
+    "file": "src/dataset.cpp",
+    "arguments": [
+      "/opt/homebrew/bin/mpicxx",
+      "-O3",
+      "-std=c++17",
+      "-Wall",
+      "-Wextra",
+      "-Wpedantic",
+      "-fopenmp",
+      "src/dataset.cpp",
+      "-o",
+      "build/similarity"
+    ],
+    "directory": "/Users/ilyasemenov/poly/5sem/supercomp/coursework",
+    "output": "build/similarity"
+  },
+  {
+    "file": "src/similarity.cpp",
+    "arguments": [
+      "/opt/homebrew/bin/mpicxx",
+      "-O3",
+      "-std=c++17",
+      "-Wall",
+      "-Wextra",
+      "-Wpedantic",
+      "-fopenmp",
+      "src/similarity.cpp",
+      "-o",
+      "build/similarity"
+    ],
+    "directory": "/Users/ilyasemenov/poly/5sem/supercomp/coursework",
+    "output": "build/similarity"
+  }
+]
