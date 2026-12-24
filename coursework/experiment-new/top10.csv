@@ -1,0 +1,2 @@
+query_app_id,related_app_id,cosine_similarity
+./scripts/benchmark.sh: line 20: /Users/ilyasemenov/poly/5sem/supercomp/coursework/build/similarity: No such file or directory
