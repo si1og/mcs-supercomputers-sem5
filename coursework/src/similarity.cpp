@@ -4,6 +4,7 @@
 #include <array>
 #include <chrono>
 #include <cmath>
+#include <numeric>
 
 #include <mpi.h>
 #include <omp.h>
@@ -16,48 +17,67 @@ double secondsSince(Clock::time_point start) {
   return std::chrono::duration<double>(Clock::now() - start).count();
 }
 
-void accumulateUser(const Users& users, std::size_t user, Matrix& matrix) {
-  const int begin = users.offset(user);
-  const int end = users.ends[user];
-  for (int j = begin; j < end; ++j) {
-    const auto entry = users.entries[j];
-    const auto row = triangle(entry >> 32);
-    const auto time = static_cast<std::uint32_t>(entry);
-    for (int i = begin; i <= j; ++i) {
-      const auto other = users.entries[i];
-      matrix[row + (other >> 32)] += std::uint64_t{time} * static_cast<std::uint32_t>(other);
+struct Contribution {
+  int begin;
+  int end;
+};
+
+struct RowIndex {
+  std::vector<std::size_t> offsets;
+  std::vector<Contribution> contributions;
+};
+
+RowIndex indexRows(const Users& users, std::size_t games) {
+  RowIndex index;
+  index.offsets.resize(games + 1);
+  for (const auto entry : users.entries) {
+    ++index.offsets[(entry >> 32) + 1];
+  }
+  std::partial_sum(index.offsets.begin(), index.offsets.end(), index.offsets.begin());
+
+  index.contributions.resize(users.entries.size());
+  auto next = index.offsets;
+  for (std::size_t user = 0; user < users.ends.size(); ++user) {
+    const int begin = users.offset(user);
+    for (int end = begin; end < users.ends[user]; ++end) {
+      const auto game = users.entries[end] >> 32;
+      index.contributions[next[game]++] = {begin, end + 1};
+    }
+  }
+  return index;
+}
+
+void accumulateRow(const Users& users, const RowIndex& index, std::size_t game, Matrix& matrix) {
+  auto* row = matrix.data() + triangle(game);
+  for (std::size_t j = index.offsets[game]; j < index.offsets[game + 1]; ++j) {
+    const auto [begin, end] = index.contributions[j];
+    const std::uint64_t time = static_cast<std::uint32_t>(users.entries[end - 1]);
+    for (int i = begin; i < end; ++i) {
+      const auto entry = users.entries[i];
+      row[entry >> 32] += time * static_cast<std::uint32_t>(entry);
     }
   }
 }
 
-Matrix computeSequential(const Users& users, std::size_t elements) {
-  Matrix matrix(elements);
-  for (std::size_t user = 0; user < users.ends.size(); ++user) {
-    accumulateUser(users, user, matrix);
+Matrix computeSequential(const Users& users, std::size_t games) {
+  const auto index = indexRows(users, games);
+  Matrix matrix(triangle(games));
+  for (std::size_t game = 0; game < games; ++game) {
+    accumulateRow(users, index, game, matrix);
   }
   return matrix;
 }
 
-Matrix computeOpenMp(const Users& users, std::size_t elements, int& threadCount) {
-  std::vector<Matrix> matrices(omp_get_max_threads());
+Matrix computeOpenMp(const Users& users, std::size_t games, int& threadCount) {
+  const auto index = indexRows(users, games);
+  Matrix matrix(triangle(games));
 #pragma omp parallel
   {
 #pragma omp single nowait
     threadCount = omp_get_num_threads();
-    auto& local = matrices[omp_get_thread_num()];
-    local.resize(elements);
-#pragma omp for schedule(dynamic, 32)
-    for (std::size_t user = 0; user < users.ends.size(); ++user) {
-      accumulateUser(users, user, local);
-    }
-  }
-  auto matrix = std::move(matrices.front());
-  if (threadCount > 1) {
-#pragma omp parallel for schedule(static)
-    for (std::size_t i = 0; i < elements; ++i) {
-      for (int thread = 1; thread < threadCount; ++thread) {
-        matrix[i] += matrices[thread][i];
-      }
+#pragma omp for schedule(dynamic, 8)
+    for (std::size_t game = 0; game < games; ++game) {
+      accumulateRow(users, index, game, matrix);
     }
   }
   return matrix;
@@ -109,7 +129,7 @@ Users distribute(const Users& users, int rank, int ranks) {
 Calculation SimilarityProcessor::sequential(const Dataset& dataset) const {
   Calculation result;
   const auto stage = Clock::now();
-  result.matrix = computeSequential(dataset.users, triangle(dataset.games.size()));
+  result.matrix = computeSequential(dataset.users, dataset.games.size());
   result.computeTime = secondsSince(stage);
   return result;
 }
@@ -117,7 +137,7 @@ Calculation SimilarityProcessor::sequential(const Dataset& dataset) const {
 Calculation SimilarityProcessor::openMp(const Dataset& dataset) const {
   Calculation result;
   const auto stage = Clock::now();
-  result.matrix = computeOpenMp(dataset.users, triangle(dataset.games.size()), result.threads);
+  result.matrix = computeOpenMp(dataset.users, dataset.games.size(), result.threads);
   result.computeTime = secondsSince(stage);
   return result;
 }
@@ -133,8 +153,9 @@ Calculation SimilarityProcessor::hybrid(Dataset& dataset, int rank, int ranks) c
 Calculation SimilarityProcessor::distributed(Dataset& dataset, int rank, int ranks, bool threaded) const {
   Calculation result;
   auto stage = Clock::now();
-  auto elements = static_cast<int>(triangle(dataset.games.size()));
-  MPI_Bcast(&elements, 1, MPI_INT, 0, MPI_COMM_WORLD);
+  auto games = static_cast<int>(dataset.games.size());
+  MPI_Bcast(&games, 1, MPI_INT, 0, MPI_COMM_WORLD);
+  const auto elements = static_cast<int>(triangle(games));
   auto users = distribute(dataset.users, rank, ranks);
   dataset.users = {};
   MPI_Barrier(MPI_COMM_WORLD);
@@ -142,9 +163,9 @@ Calculation SimilarityProcessor::distributed(Dataset& dataset, int rank, int ran
 
   stage = Clock::now();
   if (threaded) {
-    result.matrix = computeOpenMp(users, elements, result.threads);
+    result.matrix = computeOpenMp(users, games, result.threads);
   } else {
-    result.matrix = computeSequential(users, elements);
+    result.matrix = computeSequential(users, games);
   }
   MPI_Barrier(MPI_COMM_WORLD);
   result.computeTime = secondsSince(stage);
