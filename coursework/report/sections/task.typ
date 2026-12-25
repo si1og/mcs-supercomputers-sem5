@@ -44,7 +44,8 @@
 == Исходные данные
 
 Для эксперимента выбран датасет `DanrayHT/steam_data_with_playtime`
-#link(<src:dataset>, "[1]").
+#link(<src:dataset>, "[1]"). Его состав и правила обработки записей
+приведены в таблице~#ref(<tab:dataset>, supplement: none).
 
 #data-table(
   (1fr, 1.65fr),
